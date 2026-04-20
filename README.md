@@ -207,7 +207,7 @@ make update-catalog          # Mettre à jour le catalogue
 
 ## Licence
 
-Ce projet est sous licence [MIT](LICENSE).
+© 2024 Sekouna KABA - [DataSphere Innovation](https://datasphereinnovation.fr). Voir le fichier [LICENSE](LICENSE) pour plus de détails.
 
 ## Auteur
 
