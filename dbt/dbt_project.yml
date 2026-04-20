@@ -1,0 +1,102 @@
+# =============================================================================
+# dbt Project Configuration
+# Author: Sekouna KABA
+# Description: Multi-zone data lake transformation project using dbt with
+#              Athena as the query engine.
+# =============================================================================
+
+name: 'data_lake_architecture'
+version: '1.0.0'
+config-version: 2
+
+# Profile to use from profiles.yml
+profile: 'data_lake'
+
+# Directories
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+# Clean project before running
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# =============================================================================
+# Variables
+# =============================================================================
+
+vars:
+  # Zone database mappings (populated by Terraform outputs)
+  raw_database: "datalake_raw_dev"
+  curated_database: "datalake_curated_dev"
+  analytics_database: "datalake_analytics_dev"
+
+  # Data quality thresholds
+  null_threshold_pct: 5
+  unique_key_threshold_pct: 99.5
+
+  # Processing parameters
+  processing_date: "{{ run_started_at.strftime('%Y-%m-%d') }}"
+
+# =============================================================================
+# Model Configurations
+# =============================================================================
+
+models:
+  data_lake_architecture:
+    # Staging models — read from curated zone, produce cleaned views
+    staging:
+      +schema: staging
+      +materialized: view
+      +database: "{{ var('analytics_database') }}"
+
+    # Mart models — business-ready analytical tables
+    marts:
+      +schema: marts
+      +materialized: table
+      +database: "{{ var('analytics_database') }}"
+      fct_orders_enriched:
+        +materialized: incremental
+        +incremental_strategy: append
+        +partition_by: ["order_year", "order_month"]
+      dim_customers:
+        +materialized: table
+        +partition_by: ["ltv_segment"]
+      daily_revenue_summary:
+        +materialized: incremental
+        +incremental_strategy: append
+        +partition_by: ["report_year", "report_month"]
+
+# =============================================================================
+# Test Configuration
+# =============================================================================
+
+tests:
+  data_lake_architecture:
+    +severity: warn
+    +store_failures: true
+    +schema: data_quality
+
+# =============================================================================
+# Seeds
+# =============================================================================
+
+seeds:
+  data_lake_architecture:
+    +schema: reference_data
+    +database: "{{ var('analytics_database') }}"
+
+# =============================================================================
+# Snapshots
+# =============================================================================
+
+snapshots:
+  data_lake_architecture:
+    +target_schema: snapshots
+    +strategy: timestamp
+    +updated_at: ingestion_timestamp
+    +invalidate_hard_deletes: true

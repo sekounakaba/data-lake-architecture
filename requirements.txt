@@ -1,0 +1,41 @@
+# =============================================================================
+# Data Lake Architecture — Python Dependencies
+# Author: Sekouna KABA
+# =============================================================================
+
+# AWS SDK
+boto3>=1.28.0
+botocore>=1.31.0
+
+# dbt — Athena adapter for dbt-core
+dbt-core>=1.7.0
+dbt-athena-community>=1.7.0
+
+# Data Processing
+pandas>=2.0.0
+numpy>=1.24.0
+pyarrow>=12.0.0
+
+# Validation & Testing
+great-expectations>=0.17.0
+jsonschema>=4.17.0
+pydantic>=2.0.0
+
+# CLI & Configuration
+click>=8.1.0
+python-dotenv>=1.0.0
+pyyaml>=6.0.1
+
+# Utilities
+requests>=2.31.0
+urllib3>=2.0.0
+cryptography>=41.0.0
+
+# Development
+pytest>=7.4.0
+pytest-cov>=4.1.0
+moto>=4.1.0
+black>=23.0.0
+flake8>=6.0.0
+mypy>=1.4.0
+isort>=5.12.0

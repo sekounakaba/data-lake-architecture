@@ -1,0 +1,61 @@
+# =============================================================================
+# dbt Profiles Configuration
+# Author: Sekouna KABA
+# Description: Connection profiles for dbt targeting AWS Athena as the
+#              query engine with S3 staging and Glue Data Catalog.
+# =============================================================================
+
+data_lake:
+  target: dev
+  outputs:
+    # -------------------------------------------------------------------------
+    # Development environment
+    # -------------------------------------------------------------------------
+    dev:
+      type: athena
+      database: datalake_analytics_dev
+      schema: marts
+      region: eu-west-1
+      s3_staging_dir: "s3://datalake-dev-XXXXXXXXXXXX-athena-results/dbt-staging/"
+      work_group: "datalake-workgroup-dev"
+      threads: 4
+      aws_profile: "{{ env_var('AWS_PROFILE', 'default') }}"
+
+      # Athena engine version 3 (Trino) for improved performance
+      endpoint: "athena.eu-west-1.amazonaws.com"
+
+      # Connection retry settings
+      connect_timeout: 30
+      read_timeout: 120
+
+    # -------------------------------------------------------------------------
+    # Staging environment
+    # -------------------------------------------------------------------------
+    staging:
+      type: athena
+      database: datalake_analytics_staging
+      schema: marts
+      region: eu-west-1
+      s3_staging_dir: "s3://datalake-staging-XXXXXXXXXXXX-athena-results/dbt-staging/"
+      work_group: "datalake-workgroup-staging"
+      threads: 8
+      aws_profile: "{{ env_var('AWS_PROFILE', 'default') }}"
+      endpoint: "athena.eu-west-1.amazonaws.com"
+      connect_timeout: 30
+      read_timeout: 180
+
+    # -------------------------------------------------------------------------
+    # Production environment
+    # -------------------------------------------------------------------------
+    prod:
+      type: athena
+      database: datalake_analytics_prod
+      schema: marts
+      region: eu-west-1
+      s3_staging_dir: "s3://datalake-prod-XXXXXXXXXXXX-athena-results/dbt-staging/"
+      work_group: "datalake-workgroup-prod"
+      threads: 16
+      aws_profile: "{{ env_var('AWS_PROFILE', 'data-lake-prod') }}"
+      endpoint: "athena.eu-west-1.amazonaws.com"
+      connect_timeout: 60
+      read_timeout: 300

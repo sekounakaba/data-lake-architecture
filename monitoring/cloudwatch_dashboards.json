@@ -1,0 +1,204 @@
+{
+  "widgets": [
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 0,
+      "width": 6,
+      "height": 6,
+      "properties": {
+        "title": "Glue Ingestion Job — DPU Hours",
+        "view": "timeSeries",
+        "stacked": false,
+        "metrics": [
+          ["AWS/Glue", "DPUHours", "JobName", "${glue_ingestion_job_name}"],
+          { "label": "Ingestion DPU-Hours", "id": "m1" }
+        ],
+        "region": "${region}",
+        "period": 3600,
+        "stat": "Sum",
+        "yAxis": {
+          "left": { "min": 0, "label": "DPU-Hours" }
+        },
+        "annotations": {
+          "horizontal": [
+            {
+              "label": "Budget Threshold",
+              "value": ${dpu_threshold}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 6,
+      "y": 0,
+      "width": 6,
+      "height": 6,
+      "properties": {
+        "title": "Glue Transformation Job — DPU Hours",
+        "view": "timeSeries",
+        "stacked": false,
+        "metrics": [
+          ["AWS/Glue", "DPUHours", "JobName", "${glue_transformation_job_name}"]
+        ],
+        "region": "${region}",
+        "period": 3600,
+        "stat": "Sum",
+        "yAxis": {
+          "left": { "min": 0, "label": "DPU-Hours" }
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 6,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "S3 Bucket Sizes by Zone",
+        "view": "timeSeries",
+        "stacked": true,
+        "metrics": [
+          ["AWS/S3", "BucketSizeBytes", "BucketName", "${raw_bucket_name}", "StorageType", "StandardStorage"],
+          [".", ".", ".", "${curated_bucket_name}", ".", "."],
+          [".", ".", ".", "${analytics_bucket_name}", ".", "."]
+        ],
+        "region": "${region}",
+        "period": 86400,
+        "stat": "Average",
+        "yAxis": {
+          "left": {
+            "min": 0,
+            "label": "Bytes",
+            "ops": { "value": 1073741824, "label": "GB" }
+          }
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 12,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "S3 Number of Objects by Zone",
+        "view": "timeSeries",
+        "stacked": true,
+        "metrics": [
+          ["AWS/S3", "NumberOfObjects", "BucketName", "${raw_bucket_name}", "StorageType", "AllStorageTypes"],
+          [".", ".", ".", "${curated_bucket_name}", ".", "."],
+          [".", ".", ".", "${analytics_bucket_name}", ".", "."]
+        ],
+        "region": "${region}",
+        "period": 86400,
+        "stat": "Average"
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 18,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Glue Job Execution Metrics",
+        "view": "timeSeries",
+        "stacked": false,
+        "metrics": [
+          ["AWS/Glue", "TotalExecutionTimeInSeconds", "JobName", "${glue_ingestion_job_name}", "Type", "G.1X"],
+          [".", ".", ".", "${glue_transformation_job_name}", ".", "."]
+        ],
+        "region": "${region}",
+        "period": 3600,
+        "stat": "Maximum",
+        "yAxis": {
+          "left": { "min": 0, "label": "Seconds" }
+        }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 24,
+      "width": 6,
+      "height": 6,
+      "properties": {
+        "title": "Glue Job Errors (Ingestion)",
+        "view": "singleValue",
+        "stacked": false,
+        "metrics": [
+          ["AWS/Glue", "glue.driver.aggregate.errorCount", "JobName", "${glue_ingestion_job_name}"]
+        ],
+        "region": "${region}",
+        "period": 300,
+        "stat": "Maximum",
+        "setPeriodToTimeRange": true,
+        "treatMissingData": "notBreaching",
+        "threshold": { "comparisonOperator": "GreaterThanThreshold", "value": 0 }
+      }
+    },
+    {
+      "type": "metric",
+      "x": 6,
+      "y": 24,
+      "width": 6,
+      "height": 6,
+      "properties": {
+        "title": "Glue Job Errors (Transformation)",
+        "view": "singleValue",
+        "stacked": false,
+        "metrics": [
+          ["AWS/Glue", "glue.driver.aggregate.errorCount", "JobName", "${glue_transformation_job_name}"]
+        ],
+        "region": "${region}",
+        "period": 300,
+        "stat": "Maximum",
+        "setPeriodToTimeRange": true,
+        "treatMissingData": "notBreaching"
+      }
+    },
+    {
+      "type": "metric",
+      "x": 0,
+      "y": 30,
+      "width": 12,
+      "height": 6,
+      "properties": {
+        "title": "Athena Query Metrics",
+        "view": "timeSeries",
+        "stacked": false,
+        "metrics": [
+          ["AWS/Athena", "TotalExecutionTime", "WorkGroup", "${athena_workgroup_name}"],
+          [".", "QueryExecutionTime", ".", "."],
+          [".", "ProcessedBytes", ".", "."]
+        ],
+        "region": "${region}",
+        "period": 300,
+        "stat": "Sum"
+      }
+    },
+    {
+      "type": "log",
+      "x": 0,
+      "y": 36,
+      "width": 24,
+      "height": 6,
+      "properties": {
+        "title": "Glue Job Logs (Recent Errors)",
+        "logGroupName": "${glue_log_group_ingestion}",
+        "region": "${region}",
+        "view": "table",
+        "columns": [
+          ["@timestamp", "Time"],
+          ["@message", "Message"]
+        ],
+        "sort": "@timestamp desc",
+        "query": "fields @timestamp, @message\n| filter @message like /(?i)(error|exception|failed)/\n| sort @timestamp desc\n| limit 20"
+      }
+    }
+  ]
+}
